@@ -22,33 +22,32 @@ void print_field() {
     printf("\n");
 }
 
-// открыть клетку; если мина - вернёт 1 и покажет '*'
+// открыть клетку
 int open_cell(int x, int y) {
-    if (x < 0 || x >= SIZE || y < 0 || y >= SIZE) return 0;
-    if (visible[x][y] != '#') return 0; // уже открыта
+    int res = 0;  //1 - мина
 
-    if (field[x][y] == 1) {
-        visible[x][y] = 'X';
-        return 1;
-    }
-
-    int cnt = around(x, y);
-    visible[x][y] = '0' + cnt;
-
-    // если нет - открываем соседей
-    if (cnt == 0) {
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dy = -1; dy <= 1; dy++) {
-                if (dx == 0 && dy == 0) continue;
-                int nx = x + dx, ny = y + dy;
-                if (nx >= 0 && nx < SIZE && ny >= 0 && ny < SIZE && visible[nx][ny] == '#') {
-                    if (field[nx][ny] == 0) {
-                        int cnt2 = around(nx, ny);
-                        visible[nx][ny] = '0' + cnt2;
+    if (x >= 0 && x < SIZE && y >= 0 && y < SIZE && visible[x][y] == '#') {
+        if (field[x][y] == 1) {
+            visible[x][y] = 'X';
+            res = 1;
+        } else {
+            int c = around(x, y);
+            visible[x][y] = '0' + c;
+            if (c == 0) {
+                for (int dx = -1; dx <= 1; dx++) {
+                    for (int dy = -1; dy <= 1; dy++) {
+                        if (dx == 0 && dy == 0) continue;
+                        int nx = x + dx;
+                        int ny = y + dy;
+                        if (nx >= 0 && nx < SIZE && ny >= 0 && ny < SIZE) {
+                            if (visible[nx][ny] == '#' && field[nx][ny] == 0) {
+                                visible[nx][ny] = '0' + around(nx, ny);
+                            }
+                        }
                     }
                 }
             }
         }
     }
-    return 0;
+    return res;
 }
